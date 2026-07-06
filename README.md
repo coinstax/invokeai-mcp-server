@@ -1,3 +1,5 @@
+[![MseeP.ai Security Assessment Badge](https://mseep.net/pr/coinstax-invokeai-mcp-server-badge.png)](https://mseep.ai/app/coinstax-invokeai-mcp-server)
+
 # InvokeAI MCP Server
 
 A [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server that integrates InvokeAI with Claude Code, enabling AI-powered image generation, transformation, and upscaling directly from your AI assistant.
