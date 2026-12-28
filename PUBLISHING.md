@@ -18,31 +18,37 @@ Before publishing, ensure you have:
 1. **Update Version Number**
 
    Edit `pyproject.toml` and update the version:
+
    ```toml
-   version = "1.0.1"  # Increment as needed
+   version = "1.0.2"  # Increment as needed
    ```
 
 2. **Update CHANGELOG.md**
 
    Document all changes in the new version:
+
    ```markdown
    ## [1.0.1] - 2025-MM-DD
 
    ### Added
+
    - New feature X
 
    ### Fixed
+
    - Bug fix Y
    ```
 
-3. **Update DEVELOPMENT_STATUS.md**
+3. **Update metadata**
 
-   Add a summary of the release session at the top of the file.
+   Keep the version in `mcp_server_invokeai/__init__.py`, `server.json`,
+   `lhm.plugin.json` and the AppStream release entry in sync. Update
+   `debian/changelog`; never change the server-kind UUID.
 
 4. **Commit Changes**
    ```bash
-   git add pyproject.toml CHANGELOG.md DEVELOPMENT_STATUS.md
-   git commit -m "chore: Prepare release v1.0.1"
+   git add pyproject.toml CHANGELOG.md mcp_server_invokeai/__init__.py server.json lhm.plugin.json debian/changelog
+   git commit -m "chore: Prepare release v1.0.2"
    git push origin main
    ```
 
@@ -63,8 +69,9 @@ twine check dist/*
 # Test in a clean virtual environment
 python -m venv test_env
 source test_env/bin/activate  # Windows: test_env\Scripts\activate
-pip install dist/invokeai_mcp_server-1.0.1-py3-none-any.whl
-python -c "import invokeai_mcp_server; print('Import successful')"
+pip install dist/mcp_server_invokeai-1.0.2-py3-none-any.whl
+mcp-server-invokeai --version
+python -c "import mcp_server_invokeai; print('Import successful')"
 deactivate
 rm -rf test_env
 ```
@@ -76,9 +83,9 @@ Test the full publishing workflow on Test PyPI first:
 1. **Configure PyPI Trusted Publishing**
 
    Go to https://test.pypi.org/manage/account/publishing/ and add:
-   - **PyPI Project Name**: `invokeai-mcp-server`
-   - **Owner**: `coinstax` (GitHub username/org)
-   - **Repository name**: `invokeai-mcp-server`
+   - **PyPI Project Name**: `mcp-server-invokeai`
+   - **Owner**: `Vitexus` (GitHub username/org)
+   - **Repository name**: `mcp-server-invokeai`
    - **Workflow name**: `publish-to-pypi.yml`
    - **Environment name**: `testpypi`
 
@@ -92,11 +99,11 @@ Test the full publishing workflow on Test PyPI first:
 
 3. **Verify on Test PyPI**
 
-   Check https://test.pypi.org/project/invokeai-mcp-server/
+   Check https://test.pypi.org/project/mcp-server-invokeai/
 
 4. **Test Installation from Test PyPI**
    ```bash
-   pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ invokeai-mcp-server
+   pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ mcp-server-invokeai
    ```
 
 ### Step 4: Publish to Production PyPI
@@ -106,15 +113,16 @@ Once testing is complete, publish to production PyPI:
 1. **Configure PyPI Trusted Publishing**
 
    Go to https://pypi.org/manage/account/publishing/ and add:
-   - **PyPI Project Name**: `invokeai-mcp-server`
-   - **Owner**: `coinstax` (GitHub username/org)
-   - **Repository name**: `invokeai-mcp-server`
+   - **PyPI Project Name**: `mcp-server-invokeai`
+   - **Owner**: `Vitexus` (GitHub username/org)
+   - **Repository name**: `mcp-server-invokeai`
    - **Workflow name**: `publish-to-pypi.yml`
    - **Environment name**: `pypi`
 
 2. **Create GitHub Release**
 
    Create a new release on GitHub:
+
    ```bash
    # Create and push a tag
    git tag -a v1.0.1 -m "Release version 1.0.1"
@@ -137,13 +145,12 @@ Once testing is complete, publish to production PyPI:
    - Upload artifacts to GitHub Release
 
 4. **Verify Publication**
-
-   - Check PyPI: https://pypi.org/project/invokeai-mcp-server/
-   - Check GitHub Release: https://github.com/coinstax/invokeai-mcp-server/releases
+   - Check PyPI: https://pypi.org/project/mcp-server-invokeai/
+   - Check GitHub Release: https://github.com/Vitexus/mcp-server-invokeai/releases
 
 5. **Test Installation**
    ```bash
-   pip install invokeai-mcp-server
+   pip install mcp-server-invokeai
    ```
 
 ### Step 5: Publish to MCP Registry
@@ -151,6 +158,7 @@ Once testing is complete, publish to production PyPI:
 After PyPI publication, submit to the official MCP Registry:
 
 1. **Install MCP Publisher CLI**
+
    ```bash
    git clone https://github.com/modelcontextprotocol/registry.git
    cd registry
@@ -159,14 +167,19 @@ After PyPI publication, submit to the official MCP Registry:
 
 2. **Prepare Server Manifest**
 
-   The `mcp-server-manifest.json` file is already prepared in the repository.
-   Verify it matches the published PyPI package version.
+   `server.json` is the canonical manifest. Refresh it from the real stdio server
+   and validate before publishing (requires mcprack):
+
+   ```bash
+   PYTHONPATH=/usr/lib/mcprack python3 -m mcprack.manifest sync --env INVOKEAI_READ_ONLY=false server.json -- mcp-server-invokeai
+   PYTHONPATH=/usr/lib/mcprack python3 -m mcprack.manifest validate server.json
+   ```
 
 3. **Publish to MCP Registry**
+
    ```bash
-   ./bin/mcp-publisher publish \
-     --namespace io.github.coinstax \
-     --manifest ../invokeai-mcp-server/mcp-server-manifest.json
+   cd ../mcp-server-invokeai
+   ../registry/bin/mcp-publisher publish
    ```
 
    You'll be prompted to authenticate via GitHub OAuth.
@@ -183,8 +196,9 @@ After PyPI publication, submit to the official MCP Registry:
 1. **Update Repository README Badge**
 
    Add PyPI version badge to README.md:
+
    ```markdown
-   [![PyPI version](https://badge.fury.io/py/invokeai-mcp-server.svg)](https://badge.fury.io/py/invokeai-mcp-server)
+   [![PyPI version](https://badge.fury.io/py/mcp-server-invokeai.svg)](https://badge.fury.io/py/mcp-server-invokeai)
    ```
 
 2. **Announce on Social Media** (Optional)
@@ -199,6 +213,7 @@ After PyPI publication, submit to the official MCP Registry:
 **Issue**: `python -m build` fails
 
 **Solutions**:
+
 - Ensure `pyproject.toml` is valid
 - Check all dependencies are listed in `requirements.txt`
 - Run `pip install --upgrade build wheel setuptools`
@@ -208,6 +223,7 @@ After PyPI publication, submit to the official MCP Registry:
 **Issue**: GitHub Action fails to publish
 
 **Solutions**:
+
 - Verify Trusted Publishing is configured on PyPI
 - Check environment names match exactly (`pypi` or `testpypi`)
 - Ensure workflow has `id-token: write` permission
@@ -217,6 +233,7 @@ After PyPI publication, submit to the official MCP Registry:
 **Issue**: Cannot verify namespace ownership
 
 **Solutions**:
+
 - Use `io.github.{username}` format for GitHub namespaces
 - Authenticate with the correct GitHub account
 - For custom domains, set up DNS/HTTP verification
@@ -226,6 +243,7 @@ After PyPI publication, submit to the official MCP Registry:
 **Issue**: `pip install` succeeds but imports fail
 
 **Solutions**:
+
 - Check `[tool.setuptools]` configuration in `pyproject.toml`
 - Ensure `py-modules = ["invokeai_mcp_server"]` is correct
 - Verify `[project.scripts]` entry point is valid
@@ -239,6 +257,7 @@ Follow [Semantic Versioning](https://semver.org/):
 - **PATCH** (x.x.1): Bug fixes, backwards compatible
 
 Examples:
+
 - `1.0.0` → `1.0.1`: Bug fix
 - `1.0.1` → `1.1.0`: New feature (VAE override)
 - `1.1.0` → `2.0.0`: Breaking API change
@@ -251,7 +270,7 @@ Examples:
 - [ ] Installation tested from PyPI
 - [ ] Installation tested via Smithery
 - [ ] README badges updated
-- [ ] DEVELOPMENT_STATUS.md updated
+- [ ] Registry manifest, legacy metadata, AppStream and Debian versions agree
 - [ ] Social media announcements (if applicable)
 
 ## Emergency: Yanking a Release
@@ -259,6 +278,7 @@ Examples:
 If a critical bug is discovered:
 
 1. **Yank the PyPI Release**
+
    ```bash
    pip install twine
    twine upload --skip-existing --repository pypi dist/*

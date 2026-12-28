@@ -1,0 +1,777 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.vitexsoftware/mcp-server-invokeai",
+  "title": "InvokeAI MCP Server",
+  "description": "Generate, transform and upscale images through InvokeAI.",
+  "version": "1.0.2",
+  "websiteUrl": "https://github.com/Vitexus/mcp-server-invokeai",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/Vitexus/mcp-server-invokeai/main/assets/com.vitexsoftware.mcp-server-invokeai.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/Vitexus/mcp-server-invokeai",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-server-invokeai",
+      "version": "1.0.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "INVOKEAI_BASE_URL",
+          "description": "InvokeAI HTTP(S) API URL, without credentials, query or fragment; local addresses are supported.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "http://127.0.0.1:9090"
+        },
+        {
+          "name": "INVOKEAI_EMAIL",
+          "description": "Sign-in name of the InvokeAI account; needed when InvokeAI runs in multi-user mode, together with INVOKEAI_PASSWORD.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "INVOKEAI_PASSWORD",
+          "description": "Password of the InvokeAI account named in INVOKEAI_EMAIL.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "INVOKEAI_ALLOW_INSECURE_AUTH",
+          "description": "Send the password over plain HTTP to a non-loopback InvokeAI; only on a trusted network.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "false",
+          "choices": [
+            "false",
+            "true"
+          ]
+        },
+        {
+          "name": "INVOKEAI_READ_ONLY",
+          "description": "Register only model listing and queue status tools when true.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "false",
+          "choices": [
+            "false",
+            "true"
+          ]
+        },
+        {
+          "name": "INVOKEAI_UPLOAD_ROOT",
+          "description": "Allowed upload directories separated by the platform path separator; defaults to home and temporary directories.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "INVOKEAI_REQUEST_TIMEOUT",
+          "description": "Timeout in seconds for one InvokeAI API request (0 < value <= 86400).",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "120"
+        },
+        {
+          "name": "INVOKEAI_GENERATION_TIMEOUT",
+          "description": "Seconds to wait for a queued generation to finish before reporting it as still running (fetch it with get_generation_result); keep it ~60 s below the client/proxy request timeout (0 < value <= 86400).",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "240"
+        },
+        {
+          "name": "INVOKEAI_MAX_WAIT_SECONDS",
+          "description": "Longest time in seconds one tool call waits for a job (0 < value <= 86400); keep it below every proxy and client timeout.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "25"
+        },
+        {
+          "name": "INVOKEAI_MAX_INLINE_BYTES",
+          "description": "Largest file in bytes (before base64) sent inline or through resources/read; 0 switches both off. The response limit INVOKEAI_MAX_RESPONSE_BYTES applies too.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "524288"
+        },
+        {
+          "name": "INVOKEAI_MAX_RESPONSE_BYTES",
+          "description": "Largest whole tool or resources/read response in bytes (at least 262144). Keep it under 1 MiB, the MCP client's limit for one SSE event, unless the client's max_sse_event_size is higher.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "983040"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "cz.vitexsoftware.mcp": {
+        "author": {
+          "name": "CyberVitexus",
+          "url": "https://github.com/Vitexus"
+        },
+        "longDescription": [
+          "MCP server for InvokeAI image generation: text-to-image, img2img, upscaling, model listing and queue status."
+        ],
+        "category": "media",
+        "topics": [
+          "image-generation",
+          "generative-ai",
+          "stable-diffusion",
+          "image-upscaling"
+        ],
+        "tags": [
+          "mcp",
+          "invokeai",
+          "stable-diffusion",
+          "image-generation"
+        ],
+        "tools": [
+          {
+            "name": "get_queue_status",
+            "description": "Get the status of the InvokeAI processing queue.",
+            "title": "Get Queue Status",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "queue_id": {
+                  "default": "default",
+                  "description": "Queue identifier",
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "name": "list_models",
+            "description": "List available AI models in InvokeAI.",
+            "title": "List Models",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "model_type": {
+                  "default": "main",
+                  "description": "Type of models to list",
+                  "enum": [
+                    "main",
+                    "vae",
+                    "lora",
+                    "controlnet",
+                    "embedding",
+                    "spandrel_image_to_image"
+                  ],
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            }
+          },
+          {
+            "name": "get_generation_result",
+            "description": "Wait for and fetch the result of a video queued by generate_video, or of an image that generate_image, img2img or upscale_image reported as still running. Pass the batch_id they returned; repeat the call while it is still pending. One call waits at most 25 s. A finished video comes with a preview picture and a resource link; see include_media.",
+            "title": "Get Generation Result",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "batch_id": {
+                  "description": "Batch ID returned by a generation that was still running",
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                  "type": "string"
+                },
+                "wait_seconds": {
+                  "default": 25,
+                  "description": "Seconds to wait for the job to finish (0 = just check). At most 25; longer values are shortened. Call again while the job is running.",
+                  "maximum": 25,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "include_media": {
+                  "default": "preview",
+                  "description": "What to attach to a finished result. preview: a small picture (for a video, frames showing the motion) and a resource link. inline: also the whole video as an embedded resource, only up to 524288 bytes and if the whole response stays within 983040 bytes - it can cost the model many tokens. none: text only.",
+                  "enum": [
+                    "preview",
+                    "inline",
+                    "none"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "batch_id"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "name": "generate_video",
+            "description": "Queue a short video that animates a start image (Wan 2.2 image-to-video). Returns a batch ID at once; fetch the result later with get_generation_result. To retry a call safely, pass the same idempotency_key: it queues nothing twice and returns the batch with its state.",
+            "title": "Generate Video",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": false,
+              "openWorldHint": true,
+              "readOnlyHint": false
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "image_path": {
+                  "description": "image_name of a previous generation, or a path to the first frame on the server",
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "prompt": {
+                  "description": "What should move and how",
+                  "maxLength": 10000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "width": {
+                  "default": 832,
+                  "description": "Video width in pixels",
+                  "maximum": 1280,
+                  "minimum": 256,
+                  "multipleOf": 16,
+                  "type": "integer"
+                },
+                "height": {
+                  "default": 480,
+                  "description": "Video height in pixels",
+                  "maximum": 1280,
+                  "minimum": 256,
+                  "multipleOf": 16,
+                  "type": "integer"
+                },
+                "num_frames": {
+                  "default": 33,
+                  "description": "Frame count, 4n+1 (33 = about 2 s at 16 fps)",
+                  "maximum": 81,
+                  "minimum": 5,
+                  "type": "integer"
+                },
+                "fps": {
+                  "default": 16,
+                  "description": "Frames per second",
+                  "maximum": 30,
+                  "minimum": 8,
+                  "type": "integer"
+                },
+                "steps": {
+                  "default": 4,
+                  "description": "Denoising steps (the installed LoRA is made for 4)",
+                  "maximum": 20,
+                  "minimum": 2,
+                  "type": "integer"
+                },
+                "seed": {
+                  "anyOf": [
+                    {
+                      "maximum": 4294967295,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Random seed for reproducibility (optional)"
+                },
+                "idempotency_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Retry key of your choice. Repeating a call with the same key queues nothing new and returns the batch already queued under it, even if other arguments differ (kept about 7 days by InvokeAI). Refused when InvokeAI has no enqueue receipt API."
+                },
+                "include_media": {
+                  "default": "preview",
+                  "description": "What to attach to a finished result. preview: a small picture (for a video, frames showing the motion) and a resource link. inline: also the whole video as an embedded resource, only up to 524288 bytes and if the whole response stays within 983040 bytes - it can cost the model many tokens. none: text only.",
+                  "enum": [
+                    "preview",
+                    "inline",
+                    "none"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "image_path",
+                "prompt"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "name": "generate_image",
+            "description": "Generate an image from a text prompt using InvokeAI (enqueues a job and creates a new image). Returns the generated image URL. Waits at most 25 s, then returns the batch_id of the still running job for get_generation_result; do not queue it again. To retry a call safely, pass the same idempotency_key.",
+            "title": "Generate Image",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": false,
+              "openWorldHint": true,
+              "readOnlyHint": false
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "prompt": {
+                  "description": "The text prompt describing the image to generate",
+                  "maxLength": 10000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "negative_prompt": {
+                  "default": "",
+                  "description": "Negative prompt (things to avoid in the image)",
+                  "maxLength": 10000,
+                  "type": "string"
+                },
+                "width": {
+                  "default": 512,
+                  "description": "Image width in pixels",
+                  "maximum": 2048,
+                  "minimum": 64,
+                  "type": "integer"
+                },
+                "height": {
+                  "default": 512,
+                  "description": "Image height in pixels",
+                  "maximum": 2048,
+                  "minimum": 64,
+                  "type": "integer"
+                },
+                "steps": {
+                  "default": 30,
+                  "description": "Number of denoising steps",
+                  "maximum": 150,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "cfg_scale": {
+                  "default": 7.5,
+                  "description": "Classifier-free guidance scale",
+                  "maximum": 20.0,
+                  "minimum": 1.0,
+                  "type": "number"
+                },
+                "scheduler": {
+                  "default": "euler",
+                  "description": "Sampling scheduler",
+                  "enum": [
+                    "euler",
+                    "euler_k",
+                    "lms",
+                    "ddim",
+                    "ddpm",
+                    "deis",
+                    "pndm",
+                    "heun",
+                    "dpm_2",
+                    "dpm_2_a",
+                    "dpmpp_2s",
+                    "dpmpp_2m",
+                    "dpmpp_2m_k",
+                    "dpmpp_sde",
+                    "dpmpp_sde_k",
+                    "unipc",
+                    "lcm"
+                  ],
+                  "type": "string"
+                },
+                "seed": {
+                  "anyOf": [
+                    {
+                      "maximum": 4294967295,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Random seed for reproducibility (optional)"
+                },
+                "model_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Model identifier (optional, uses default if not specified)"
+                },
+                "lora_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "LoRA model identifier (optional, for fine-tuned style control)"
+                },
+                "lora_weight": {
+                  "default": 1.0,
+                  "description": "LoRA weight/strength",
+                  "maximum": 2.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "vae_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "VAE model identifier (optional, overrides model's built-in VAE)"
+                },
+                "idempotency_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Retry key of your choice. Repeating a call with the same key queues nothing new and returns the batch already queued under it, even if other arguments differ (kept about 7 days by InvokeAI). Refused when InvokeAI has no enqueue receipt API."
+                }
+              },
+              "required": [
+                "prompt"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "name": "img2img",
+            "description": "Transform an existing image using a text prompt (image-to-image generation). Creates a new image; useful for refining, modifying, or stylizing existing images. Waits at most 25 s, then returns the batch_id of the still running job for get_generation_result; do not queue it again. To retry a call safely, pass the same idempotency_key.",
+            "title": "Image to Image",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": false,
+              "openWorldHint": true,
+              "readOnlyHint": false
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "image_path": {
+                  "description": "Path to the source image file to transform, OR image_name from a previous generation",
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "prompt": {
+                  "description": "The text prompt describing the desired transformation",
+                  "maxLength": 10000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "negative_prompt": {
+                  "default": "",
+                  "description": "Negative prompt (things to avoid)",
+                  "maxLength": 10000,
+                  "type": "string"
+                },
+                "strength": {
+                  "default": 0.75,
+                  "description": "How much to transform the image (0.0-1.0). Higher = more changes. Typical: 0.6-0.8",
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "steps": {
+                  "default": 30,
+                  "description": "Number of denoising steps",
+                  "maximum": 150,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "cfg_scale": {
+                  "default": 7.5,
+                  "description": "Classifier-free guidance scale",
+                  "maximum": 20.0,
+                  "minimum": 1.0,
+                  "type": "number"
+                },
+                "scheduler": {
+                  "default": "euler",
+                  "description": "Sampling scheduler",
+                  "enum": [
+                    "euler",
+                    "euler_k",
+                    "lms",
+                    "ddim",
+                    "ddpm",
+                    "deis",
+                    "pndm",
+                    "heun",
+                    "dpm_2",
+                    "dpm_2_a",
+                    "dpmpp_2s",
+                    "dpmpp_2m",
+                    "dpmpp_2m_k",
+                    "dpmpp_sde",
+                    "dpmpp_sde_k",
+                    "unipc",
+                    "lcm"
+                  ],
+                  "type": "string"
+                },
+                "seed": {
+                  "anyOf": [
+                    {
+                      "maximum": 4294967295,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Random seed for reproducibility (optional)"
+                },
+                "model_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Model identifier (optional, uses default if not specified)"
+                },
+                "lora_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "LoRA model identifier (optional, for fine-tuned style control)"
+                },
+                "lora_weight": {
+                  "default": 1.0,
+                  "description": "LoRA weight/strength",
+                  "maximum": 2.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "vae_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "VAE model identifier (optional, overrides model's built-in VAE)"
+                },
+                "idempotency_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Retry key of your choice. Repeating a call with the same key queues nothing new and returns the batch already queued under it, even if other arguments differ (kept about 7 days by InvokeAI). Refused when InvokeAI has no enqueue receipt API."
+                }
+              },
+              "required": [
+                "image_path",
+                "prompt"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "name": "upscale_image",
+            "description": "Upscale an image to higher resolution using AI upscaling (typically 2x-4x). Creates a new image. Waits at most 25 s, then returns the batch_id of the still running job for get_generation_result; do not queue it again. To retry a call safely, pass the same idempotency_key.",
+            "title": "Upscale Image",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": false,
+              "openWorldHint": true,
+              "readOnlyHint": false
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "image_path": {
+                  "description": "Path to the image file to upscale, OR image_name from a previous generation",
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "model_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Upscaling model key to use (optional, uses default if not specified)"
+                },
+                "idempotency_key": {
+                  "anyOf": [
+                    {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Retry key of your choice. Repeating a call with the same key queues nothing new and returns the batch already queued under it, even if other arguments differ (kept about 7 days by InvokeAI). Refused when InvokeAI has no enqueue receipt API."
+                }
+              },
+              "required": [
+                "image_path"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "name": "upload_image",
+            "description": "Upload an image from the client to InvokeAI and return its image_name, to be used as image_path of generate_video, img2img or upscale_image. For a file that is not on the server's disk. Creates a new image; each call uploads another copy.",
+            "title": "Upload Image",
+            "annotations": {
+              "readOnlyHint": false,
+              "destructiveHint": false,
+              "idempotentHint": false,
+              "openWorldHint": true
+            },
+            "inputSchema": {
+              "additionalProperties": false,
+              "properties": {
+                "data_base64": {
+                  "description": "The image file (PNG, JPEG or WebP, at most 2097152 bytes) as base64, without a data: prefix",
+                  "maxLength": 2796204,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "sha256": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[0-9A-Fa-f]{64}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "SHA-256 of the file in hex (optional, recommended): a file damaged on the way is refused"
+                }
+              },
+              "required": [
+                "data_base64"
+              ],
+              "type": "object"
+            }
+          }
+        ],
+        "uuid": "2a098b71-e4ec-441b-932a-b34212aaadba"
+      }
+    }
+  }
+}

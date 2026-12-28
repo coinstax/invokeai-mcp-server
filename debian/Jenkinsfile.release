@@ -1,0 +1,39 @@
+#!groovy
+
+properties([
+    copyArtifactPermission('*'),
+    buildBlocker(
+        useBuildBlocker: true,
+        blockLevel: 'GLOBAL',
+        scanQueueFor: 'ALL',
+        blockingJobs: '♻️ repo.mutiflexi.eu'
+    )
+])
+
+node('amd64') {
+    def job = env.JOB_NAME.replaceAll(/[^A-Za-z0-9._-]/, '_')
+    def buildRoot = "/tmp/mcp-server-invokeai-release-${job}-${env.BUILD_NUMBER}"
+    ws(buildRoot) {
+        try {
+            dir('source') {
+                checkout scm
+                docker.image('vitexsoftware/debian:trixie').inside("-v ${buildRoot}:${buildRoot}") {
+                    sh 'debuild-pbuilder -r"sudo -E" -i -us -uc -b'
+                    sh 'sudo apt-get update --allow-releaseinfo-change'
+                    sh 'sudo apt-get -y install ../*.deb python3-pytest'
+                    sh 'debian/tests/smoke'
+                    sh 'debian/tests/unit'
+                }
+            }
+            archiveArtifacts artifacts: '*.deb,*.changes,*.buildinfo'
+        } finally {
+            deleteDir()
+        }
+    }
+}
+
+node('aptly') {
+    stage('Publish to Aptly') {
+        publishDebToAptly()
+    }
+}

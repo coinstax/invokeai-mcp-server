@@ -3,17 +3,17 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "invokeai-mcp-server"
-version = "1.0.1"
+name = "mcp-server-invokeai"
+version = "1.0.2"
 description = "A Model Context Protocol server for InvokeAI image generation"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
-    {name = "CoinsTax LLC", email = "support@coinstax.com"}
+    {name = "CyberVitexus"}
 ]
 maintainers = [
-    {name = "CoinsTax LLC", email = "support@coinstax.com"}
+    {name = "CyberVitexus"}
 ]
 keywords = [
     "mcp",
@@ -36,8 +36,6 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -46,25 +44,29 @@ classifiers = [
 ]
 dependencies = [
     "httpx>=0.24.0",
-    "mcp>=0.1.0",
+    "mcp>=2.0.0b2",
+    "fastmcp>=4.1.4",
+    "pydantic>=2",
+    "pillow>=10",
 ]
 
 [project.urls]
-Homepage = "https://github.com/coinstax/invokeai-mcp-server"
-Documentation = "https://github.com/coinstax/invokeai-mcp-server#readme"
-Repository = "https://github.com/coinstax/invokeai-mcp-server"
-Issues = "https://github.com/coinstax/invokeai-mcp-server/issues"
-Changelog = "https://github.com/coinstax/invokeai-mcp-server/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Vitexus/mcp-server-invokeai"
+Documentation = "https://github.com/Vitexus/mcp-server-invokeai#readme"
+Repository = "https://github.com/Vitexus/mcp-server-invokeai"
+Issues = "https://github.com/Vitexus/mcp-server-invokeai/issues"
+Changelog = "https://github.com/Vitexus/mcp-server-invokeai/blob/main/CHANGELOG.md"
 
 [project.scripts]
-invokeai-mcp-server = "invokeai_mcp_server:main"
+mcp-server-invokeai = "mcp_server_invokeai.__main__:main"
+invokeai-mcp-server = "mcp_server_invokeai.__main__:main"
 
 [tool.setuptools]
 py-modules = ["invokeai_mcp_server"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["invokeai_mcp_server*"]
+include = ["mcp_server_invokeai*"]
 
 [tool.setuptools.package-data]
 "*" = ["*.md", "LICENSE"]

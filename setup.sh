@@ -21,13 +21,13 @@ python3 -m venv venv
 echo "Installing dependencies..."
 source venv/bin/activate
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install -e .
 
 echo
 echo "=== Setup Complete! ==="
 echo
-echo "To configure Claude Code, add this to ~/.config/claude-code/mcp_config.json:"
+echo "To configure Claude Code, run:"
 echo
-cat mcp_config.example.json
+printf 'claude mcp add --scope user invokeai "%s/venv/bin/mcp-server-invokeai"\n' "$PWD"
 echo
 echo "Then restart Claude Code to use the InvokeAI server."

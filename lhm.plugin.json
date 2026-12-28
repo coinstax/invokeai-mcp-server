@@ -1,0 +1,13 @@
+{
+  "author": "CyberVitexus",
+  "authorUrl": "https://github.com/Vitexus",
+  "category": "media",
+  "description": "Generate, transform and upscale images through InvokeAI.",
+  "homepage": "https://github.com/Vitexus/mcp-server-invokeai",
+  "identifier": "vitexsoftware-mcp-server-invokeai",
+  "name": "InvokeAI MCP Server",
+  "prompts": [],
+  "tags": ["mcp", "invokeai", "stable-diffusion", "image-generation"],
+  "version": "1.0.2",
+  "uuid": "2a098b71-e4ec-441b-932a-b34212aaadba"
+}

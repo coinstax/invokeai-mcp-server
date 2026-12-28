@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+/usr/bin/mcp-server-invokeai --version
+# Isolate the probe from production keys and the persistent MCprack database.
+SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
+export SECRET_KEY
+unset SECRET_KEY_FALLBACKS
+export SQLALCHEMY_DATABASE_URI=sqlite:///:memory:
+export PYTHONPATH=/usr/lib/mcprack
+python3 -m mcprack server probe /usr/bin/mcp-server-invokeai --set-env INVOKEAI_READ_ONLY=true
+python3 -m mcprack.manifest validate /usr/share/mcp-server-invokeai/server.json
+python3 -m mcprack.manifest sync --check --env INVOKEAI_READ_ONLY=false /usr/share/mcp-server-invokeai/server.json -- /usr/bin/mcp-server-invokeai

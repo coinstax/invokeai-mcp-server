@@ -1,0 +1,7 @@
+Tests: smoke
+Depends: @, mcprack (>= 1.6.0)
+Restrictions: allow-stderr
+
+Tests: unit
+Depends: @, python3-pytest, mcprack (>= 1.6.0)
+Restrictions: allow-stderr

@@ -1,0 +1,5 @@
+debian/com.vitexsoftware.mcp-server-invokeai.metainfo.xml usr/share/metainfo/
+server.json usr/share/mcp-server-invokeai/
+SKILL.md usr/share/mcp-server-invokeai/
+lhm.plugin.json usr/share/mcp-server-invokeai/
+assets/com.vitexsoftware.mcp-server-invokeai.svg usr/share/icons/hicolor/scalable/apps/

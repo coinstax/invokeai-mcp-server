@@ -3,3 +3,10 @@ include LICENSE
 include CHANGELOG.md
 include requirements.txt
 include setup.sh
+include server.json
+include SKILL.md
+include lhm.plugin.json
+recursive-include tests *.py *.json
+recursive-include assets *.svg
+include assets/LICENSE-InvokeAI
+include assets/NOTICE-InvokeAI

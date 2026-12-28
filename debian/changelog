@@ -1,0 +1,40 @@
+mcp-server-invokeai (1.0.2-1) UNRELEASED; urgency=medium
+
+  * Report the current step and an estimated time left of a running video.
+  * Publish only MP4 videos, reuse a download link only for the same account
+    and cap the share directory at 2 GiB.
+  * Optional temporary download links for finished videos
+    configured by the operator in /etc/mcp-server-invokeai/share.json.
+  * New tool upload_image: send an image from the client as base64.
+  * Align package, module and entry point naming; retain legacy compatibility.
+  * Add canonical server.json with stable UUID and introspected tool schemas.
+  * Validate inputs, bound responses and redact backend transport errors.
+  * Preserve batch-specific output lookup, upload API fix and SDXL defaults.
+  * Add manifest/unit autopkgtests and release Jenkins pipeline.
+  * Make API request and generation timeouts configurable via
+    INVOKEAI_REQUEST_TIMEOUT and INVOKEAI_GENERATION_TIMEOUT.
+  * Install combined InvokeAI/MCP SVG icon for AppStream and registry metadata.
+  * Upstream checked 2026-12-04: v1.0.1 plus main 2b76649 already included;
+    no newer commits, releases or published upstream security advisories.
+  * Show video results to clients outside InvokeAI's network: preview picture,
+    include_media parameter, invokeai:// resources limited by
+    INVOKEAI_MAX_INLINE_BYTES. Recommend ffmpeg for the frame preview.
+  * Keep every response within INVOKEAI_MAX_RESPONSE_BYTES (960 KiB), below
+    the MCP client's 1 MiB SSE event limit; default inline limit 512 KiB.
+  * Detect the enqueue receipt API from openapi.json; refuse idempotency_key
+    where it is missing and explain HTTP 429 from enqueue.
+  * Never remove or narrow a published output schema: the generating tools
+    publish {"result": string} again and always return structuredContent, so
+    clients with a cached tool list do not lose the batch_id.
+  * Limit one call's wait with INVOKEAI_MAX_WAIT_SECONDS (default 25), send
+    MCP progress and accept an idempotency_key so a retry queues no duplicate.
+  * Report slow generations as pending and add get_generation_result so
+    jobs longer than the proxy timeout no longer end in HTTP 502.
+
+ -- Vítězslav Dvořák <info@vitexsoftware.cz>  Fri, 04 Dec 2026 23:39:17 +0100
+
+mcp-server-invokeai (1.0.1-1) UNRELEASED; urgency=low
+
+  * Initial Debian packaging
+
+ -- Vítězslav Dvořák <info@vitexsoftware.cz>  Tue, 06 Oct 2026 17:11:52 +0200
